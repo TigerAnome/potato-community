@@ -1,10 +1,95 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://bsc-dataseed.bnbchain.org https://bsc-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'"><title>土豆社区专属活动</title><link rel="icon" href="potato.svg"><link rel="stylesheet" href="style.css"><script src="ethers.umd.min.js" defer></script><script src="config.js" defer></script><script src="app.js" defer></script></head>
-<body><main><header><img src="potato.svg" alt=""><strong data-zh="土豆社区" data-en="Potato Community">土豆社区</strong><span></span><button id="lang" type="button" aria-label="Switch language">EN</button><button id="wallet" type="button" data-zh="连接钱包" data-en="Connect wallet">连接钱包</button></header>
-<section class="hero"><img src="potato-reward-banner.webp" alt=""><h1 data-zh="土豆社区专属活动" data-en="Potato Community Event">土豆社区专属活动</h1><details><summary aria-label="活动说明" data-zh="ⓘ 活动说明" data-en="ⓘ About this event">ⓘ 活动说明</summary><p data-zh="开放后每天解锁 1/60。未领可累积，不冻结，也无需完成对战。" data-en="One sixtieth unlocks each day. Unclaimed balances accrue, with no freeze or battle requirement.">开放后每天解锁 1/60。未领可累积，不冻结，也无需完成对战。</p></details></section>
-<section class="panel"><div class="label">BNB SMART CHAIN · Anome token</div><h2 id="phase"></h2><div id="clock" class="clock" aria-live="off"></div><p data-zh="2027 年 1 月 25 日 00:00（UTC+8）开放首笔领取；3 月 25 日完成第 60 笔解锁。" data-en="First unlock: Jan 25, 2027, 00:00 (UTC+8). Final unlock: Mar 25, 2027.">2027 年 1 月 25 日 00:00（UTC+8）开放首笔领取；3 月 25 日完成第 60 笔解锁。</p><progress id="progress" value="0" max="60"></progress></section>
-<section class="panel"><h2 data-zh="我的领取额度" data-en="My claim">我的领取额度</h2><div class="grid"><div><span data-zh="核定额度" data-en="Allocation">核定额度</span><b id="allocation">—</b></div><div><span data-zh="已领取" data-en="Claimed">已领取</span><b id="claimed">—</b></div><div><span data-zh="当前可领" data-en="Available">当前可领</span><b id="available">—</b></div></div>
-<label for="proof" data-zh="导入个人领取资格文件" data-en="Import your individual claim file">导入个人领取资格文件</label><input type="file" accept=".json,application/json" id="proof"><p class="fine" data-zh="文件只在浏览器处理，不上传至网站。提交领取交易时，链上会公开该钱包的完整核定额度。" data-en="This file is processed in your browser, not uploaded to the site. Submitting a claim permanently discloses this wallet’s full allocation on chain.">文件只在浏览器处理，不上传至网站。提交领取交易时，链上会公开该钱包的完整核定额度。</p><button id="claim" class="primary" disabled type="button" data-zh="领取 Anome token" data-en="Claim Anome token">领取 Anome token</button><p id="status" role="status" aria-live="polite"></p><a id="contract" hidden target="_blank" rel="noopener noreferrer" data-zh="查看链上合约" data-en="View on-chain contract">查看链上合约</a><a id="tx" hidden target="_blank" rel="noopener noreferrer" data-zh="查看领取交易" data-en="View claim transaction">查看领取交易</a></section>
-<section class="panel"><h2 data-zh="额外赚取 Anome token" data-en="Explore Xnome">额外赚取 Anome token</h2><div class="links"><a href="https://xnome.xyz/battle" data-zh="去游戏场对战" data-en="Play card battles">去游戏场对战</a><a href="https://xnome.xyz/invite" data-zh="前往邀请页面" data-en="Visit invitations">前往邀请页面</a></div></section>
-<section class="panel"><h2 data-zh="加入土豆社区" data-en="Join the community">加入土豆社区</h2><div class="links"><a href="https://t.me/Anome_DAO">Telegram</a></div></section>
-<section class="panel fortune"><img src="wish-fortune-celestial-ripple.webp" alt=""><div><h2 data-zh="财神祈福池" data-en="Fortune Wishing Pool">财神祈福池</h2><p data-zh="祈福池是另一份合约，尚未接入主网。本页不接受捐赠。" data-en="This separate contract is not connected on mainnet yet. No donations are accepted here.">祈福池是另一份合约，尚未接入主网。本页不接受捐赠。</p></div></section>
-<footer data-zh="领取只通过你的钱包确认，不需要转账到网页、不授权额度、不输入助记词。" data-en="Claims only require confirmation in your wallet. Never send funds to the site, approve spending, or enter a recovery phrase.">领取只通过你的钱包确认，不需要转账到网页、不授权额度、不输入助记词。</footer></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://bsc-dataseed.bnbchain.org https://bsc-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#07040f"><meta name="color-scheme" content="dark"><title>土豆社区专属活动</title><link rel="stylesheet" href="style.css?v=main-layout-2"><link rel="icon" type="image/svg+xml" href="potato.svg"></head>
+<body><svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7.5a2.5 2.5 0 0 1 2-2.4l11-2v4.4M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8.5a2 2 0 0 0-2-2H3Zm18 4h-5a2 2 0 0 0 0 4h5"/><path d="M16 13.5h.01"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></symbol>
+<symbol id="coins" viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v8c0 1.7 2.7 3 6 3m-6-7c0 1.7 2.7 3 6 3m6-7v3"/><circle cx="16.5" cy="15.5" r="5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M9 2h6m-3 7v4l3 2"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 4-4 8-8 10-4-2-8-6-8-10V6l8-4Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+</defs></svg>
+<main><header><div class="brand"><img src="potato.svg" alt="" width="37" height="37"><span data-i18n="brand">土豆社区</span></div><div class="nav"><button class="locale" id="language" type="button" aria-label="Switch to English"><svg class="ico"><use href="#globe"/></svg><span id="langLabel">EN</span></button><button class="wallet" id="connect" type="button"><svg class="ico"><use href="#wallet"/></svg><span id="walletLabel" data-i18n="connect">连接钱包</span></button></div></header>
+
+<section class="hero event-hero">
+<div class="event-banner"><figure class="banner-art"><img src="potato-reward-banner.webp?v=scatter" width="1536" height="516" alt="土豆小人手持 XNOME 卡牌，右手拿着卡牌，左手用汤勺扬起大小不一的 Anome token，紫色头带上是立体金黄色 ANOME 徽章" fetchpriority="high"></figure></div>
+<div class="hero-copy"><div class="hero-title"><h1 data-i18n="title">土豆社区专属活动</h1><button type="button" id="toggleIntro" class="info-trigger" aria-label="显示活动说明" aria-expanded="false" aria-controls="heroIntro"><span aria-hidden="true">!</span></button></div><div class="hero-fold"><p id="heroIntro" data-i18n="intro" hidden>参考价：每枚 $0.01。从首笔开始每天解锁 1/60，未领取额度可累积。</p></div></div>
+</section>
+<section class="countdown" aria-labelledby="count-title">
+<div class="count-top"><div><span class="count-tag" id="countTag">计划开放</span><h2 id="count-title">距离开始领取</h2></div><svg class="ico" aria-hidden="true"><use href="#clock"/></svg></div>
+<div class="count-pieces" id="countPieces" role="timer" aria-live="off">
+<div><strong id="countDays">--</strong><span id="countDaysLabel">天</span></div>
+<div><strong id="countHours">--</strong><span id="countHoursLabel">小时</span></div>
+<div><strong id="countMins">--</strong><span id="countMinsLabel">分</span></div>
+<div><strong id="countSecs">--</strong><span id="countSecsLabel">秒</span></div>
+</div>
+<div id="countSchedule" class="count-schedule"><time datetime="2027-01-25T00:00:00+08:00">2027 年 1 月 25 日 00:00（UTC+8）</time>开放首笔领取；<time datetime="2027-03-25T00:00:00+08:00">3 月 25 日</time>完成全部解锁。</div>
+<p id="countDemo" class="count-demo">领取尚未开放，请留意开始时间。</p>
+</section>
+<section class="unlock-card" aria-labelledby="unlockTitle">
+<div class="unlock-heading"><h2 id="unlockTitle"><svg class="ico" aria-hidden="true"><use href="#clock"/></svg><span id="unlockTitleText">60 天解锁进度</span></h2><strong id="unlockCount">0 / 60 天</strong></div>
+<div id="unlockBar" class="unlock-track" role="progressbar" aria-labelledby="unlockTitle" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><div id="unlockFill"></div><div class="unlock-marks" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="unlock-ticks" aria-hidden="true"><span id="unlockTick0">第 0 天</span><span id="unlockTick15">15</span><span id="unlockTick30">30</span><span id="unlockTick45">45</span><span id="unlockTick60">第 60 天</span></div>
+<p id="unlockNote">计划进度 · 每天解锁 1/60</p>
+</section>
+<section class="card" aria-labelledby="claim-title"><div class="card-header"><h2 id="claim-title" data-i18n="quota">我的领取额度</h2><div class="claim-header-actions"><button id="toggleAttendance" class="info-trigger" type="button" aria-label="展开领取提醒" aria-expanded="false" aria-controls="attendanceDetails"><span aria-hidden="true">!</span></button><span class="demo-tag" id="modeTag" data-i18n="liveTag">主网</span></div></div><p class="state muted" id="mode"></p>
+<div class="metrics"><div class="metric"><span><svg class="ico"><use href="#coins"/></svg><span data-i18n="allocation">总分配</span></span><strong id="allocation">—</strong></div><div class="metric"><span><svg class="ico"><use href="#check"/></svg><span data-i18n="claimed">已领取</span></span><strong id="claimed">—</strong></div><div class="metric accent"><span><svg class="ico"><use href="#spark"/></svg><span id="claimableLabel" data-i18n="claimable">当前可领取</span></span><strong id="claimable">—</strong></div></div>
+<section id="attendanceDetails" class="attendance" aria-labelledby="attendance-title" hidden><svg class="ico" aria-hidden="true"><use href="#clock"/></svg><div><h3 id="attendance-title" data-i18n="attendanceTitle">领取提醒</h3><p data-i18n="attendanceRule">未领取的额度会继续累积，不会冻结，也不需要对战解锁。</p><p class="grace" id="grace" aria-live="polite"></p></div></section>
+
+<div class="actions"><button class="claim" id="claim" type="button" disabled data-i18n="claim">领取 Anome token</button></div>
+
+<output id="notice" role="status" aria-live="polite"></output><div id="chainlinks"><a id="contract" hidden target="_blank" rel="noopener noreferrer" data-i18n="claimContract">查看链上合约</a><a id="tx" hidden target="_blank" rel="noopener noreferrer" data-i18n="viewClaimTx">查看领取交易</a></div></section>
+<section class="task-panel" aria-labelledby="reward-task-title">
+<div class="task-panel-top"><h2 id="reward-task-title"><svg class="ico" aria-hidden="true"><use href="#spark"/></svg><span data-i18n="taskTitle">额外赚取 Anome token</span></h2><span class="demo-tag" data-i18n="taskPreview">任务预览</span></div>
+<div class="task-grid">
+<article class="reward-task"><span class="task-icon"><svg class="ico" aria-hidden="true"><use href="#globe"/></svg></span><div class="task-text"><h3 data-i18n="taskInviteBattle">邀请好友进行对战</h3><p data-i18n="taskInviteBattleRule">每成功邀请好友完成一局对战</p><strong>+3 Anome token</strong></div><a class="task-link" href="https://xnome.xyz/battle" data-i18n="taskInviteBattleBtn">去邀请对战</a></article>
+<article class="reward-task"><span class="task-icon"><svg class="ico" aria-hidden="true"><use href="#coins"/></svg></span><div class="task-text"><h3 data-i18n="taskInviteDraw">邀请好友抽卡</h3><p data-i18n="taskInviteDrawRule">每成功邀请好友抽卡一次</p><strong data-i18n="taskDrawReward">10% USDT 分成</strong></div><a class="task-link" href="https://xnome.xyz/invite" data-i18n="taskInviteDrawBtn">去邀请抽卡</a></article>
+<article class="reward-task"><span class="task-icon"><svg class="ico" aria-hidden="true"><use href="#spark"/></svg></span><div class="task-text"><h3 data-i18n="taskPlay">解锁代币参与对战</h3><p data-i18n="taskPlayRule">使用已解锁代币，每完成一局对战</p><strong>+3 Anome token</strong></div><a class="task-link" href="https://xnome.xyz/battle" data-i18n="taskPlayBtn">去游戏场对战</a></article>
+</div><p class="task-note" data-i18n="taskNote">奖励尚未接入结算。点击按钮可前往 XNOME，当前不会累计奖励。</p>
+</section>
+<section class="community-panel" aria-labelledby="community-title">
+<h2 id="community-title" data-i18n="communityTitle">加入土豆社区</h2>
+<div class="community-links"><button type="button" class="group-button" disabled><svg class="ico" aria-hidden="true"><path d="M3 4h18v13H9l-6 4zM8 10h8"/></svg><span>DeBox</span></button><a class="group-button" href="https://t.me/Anome_DAO" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><path d="M3 10l18-6-4 15-6-5-4 4 1-6 8-4z"/></svg><span>Telegram</span></a></div>
+<p data-i18n="communityPending">Telegram 直达 ANOME 官方群；财神道义 DeBox 邀请链接待核实。</p>
+</section>
+<section class="wish-section" aria-labelledby="wishEntryTitle">
+<figure class="wish-banner"><img src="wish-fortune-celestial-ripple.webp" alt="九位财神并立在云上天宫，池中人间灯火间散落短字符，水面泛起浅浅涟漪" width="1672" height="941" loading="lazy"></figure>
+<div class="wish-body">
+  <h2 id="wishEntryTitle" data-i18n="wishTitle">财神祈福池</h2>
+  <form id="wishForm">
+    <label for="wishText" data-i18n="wishLabel">写下你的心愿</label>
+    <textarea id="wishText" maxlength="160" rows="2" required></textarea>
+    <button class="wish-primary" id="wishOpen" type="submit" aria-haspopup="dialog" data-i18n="wishConfirm">捐功德许心愿</button>
+    <p class="wish-note" id="wishLocal" data-i18n="wishLocal">祈福池暂未开放捐赠。心愿仅在本机，不上传或保存。</p>
+  </form>
+  <div class="wish-rule">
+    <svg class="ico" aria-hidden="true"><use href="#spark"/></svg>
+    <p><span class="wish-rule-tag" data-i18n="wishRulePlan">计划规则</span><strong data-i18n="wishRulePublic">许愿池所有功德捐赠公开上链</strong><span data-i18n="wishRuleReturn">每 6 天一次，每次将池内资产的 6% 撒还给人间。</span></p>
+  </div>
+  <aside class="wish-eligibility">
+    <svg class="ico" aria-hidden="true"><use href="#check"/></svg>
+    <div><strong data-i18n="wishEligible">土豆社区白名单地址都将有资格获得财神祈福池的功德空投</strong><p data-i18n="wishEligibleNote">合约启用后生效，资格不要求捐赠。</p></div>
+  </aside>
+  <details class="wish-contract" id="wishContract">
+    <summary><svg class="ico" aria-hidden="true"><use href="#shield"/></svg><span data-i18n="wishContractTitle">查看许愿池链上合约</span></summary>
+    <p data-i18n="wishContractPending">祈福池尚无已核实的链上合约地址，暂不能跳转至区块链浏览器。</p>
+  </details>
+  <a hidden id="wishContractLink" class="wish-contract-link" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#shield"/></svg><span data-i18n="wishContractTitle">查看许愿池链上合约</span></a>
+  <output hidden id="wishPoolState" class="wish-note" aria-live="polite"></output>
+</div>
+</section>
+<footer><svg class="ico"><use href="#shield"/></svg><span data-i18n="privacy">领取不会要求转账、授权额度或输入助记词。提交领取交易时，链上会公开该钱包的完整核定额度。</span></footer></main>
+<dialog id="claimSuccess" aria-labelledby="successTitle" aria-describedby="successCopy">
+<div class="claim-success-inner">
+ <div class="success-mark"><svg class="ico" aria-hidden="true"><use href="#check"/></svg></div>
+ <h2 id="successTitle" data-i18n="successTitle">领取成功</h2>
+ <p id="successCopy"></p>
+ <div class="success-actions"><button id="closeSuccess" type="button" data-i18n="closeSuccess" autofocus>关闭</button><a class="success-game" id="openGame" href="https://xnome.xyz/battle" data-i18n="openGame">去 XNOME 游戏场</a></div>
+</div></dialog>
+<dialog id="wishDialog" aria-labelledby="wishHeading">
+<div class="wish-inner">
+<div class="wish-dialog-heading"><h2 id="wishHeading" data-i18n="wishTitle">财神祈福池</h2><button id="wishClose" type="button" data-i18n="closeSuccess">关闭</button></div>
+<div class="wish-note"><p data-i18n="wishPending">财神祈福池暂未开放捐赠。本次不会连接钱包或转账。</p><button id="wishFinish" type="button" data-i18n="closeSuccess">关闭</button></div>
+</div>
+</dialog>
+<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=main-layout-2"></script><script src="app.js?v=main-layout-2"></script></body></html>
