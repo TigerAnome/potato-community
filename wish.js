@@ -53,8 +53,18 @@ function render(){
  if(next!==null&&free!==null&&selectedPool){$("wishPoolState").hidden=false;const date=new Intl.DateTimeFormat(en()?"en-GB":"zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Shanghai",hour12:false}).format(Number(next)*1000);$("wishPoolState").textContent=t("Anome token 可分配余额："+e.formatUnits(free,18)+" · 最早可结算："+date+"（UTC+8）","Anome token available: "+e.formatUnits(free,18)+" · Earliest settlement: "+date+" (UTC+8)");}
 }
 function assetDetail(){
- const a=choices.find(a=>eq(a.address,$("wishChoice").value));
- $("wishAssetAddress").textContent=a?t("祈福池地址：","Wishing pool: ")+cfg.pool+(eq(a.address,zero)?t(" · 原生 BNB"," · Native BNB"):t(" · 代币合约："," · Token contract: ")+a.address):t("正在核对链上资产。","Verifying on-chain assets.");
+ const detail=$("wishAssetAddress");
+ if(!okAddress){detail.textContent=t("祈福池地址暂不可用。","Wishing pool address is unavailable.");return;}
+ const label=t("祈福池地址：","Wishing pool: ");
+ const link=document.createElement("a");
+ link.href=official+"/address/"+cfg.pool;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.textContent=cfg.pool;
+ link.title=t("在 BscScan 查看池内资产","View pool assets on BscScan");
+ link.setAttribute("aria-label",link.title+" "+cfg.pool);
+ link.style.cssText="color:var(--soft);text-decoration:underline;overflow-wrap:anywhere";
+ detail.replaceChildren(label,link);
 }
 $("wishChoice").addEventListener("change",assetDetail);
 $("language").addEventListener("click",()=>queueMicrotask(render));

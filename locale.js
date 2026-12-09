@@ -14,8 +14,8 @@ globalThis.POTATO_LAYOUT_LOCALE=Object.freeze({
     "Potato Community Exclusive Event"
   ],
   "intro": [
-    "参考价：每枚 $0.01。从首笔开始每天解锁 1/60，未领取额度可累积。",
-    "Reference value: $0.01 per Anome token. One sixtieth unlocks daily starting with the first tranche; unclaimed amounts accrue."
+    "连接钱包后可查看你的领取额度。",
+    "Connect your wallet to view your claim allocation."
   ],
   "quota": [
     "我的领取额度",

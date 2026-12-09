@@ -83,7 +83,7 @@ function clock(){
  $("countPieces").hidden=left===0;
  const values=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];
  ["Days","Hours","Mins","Secs"].forEach((k,i)=>{out("count"+k,String(values[i]).padStart(2,"0"));out("count"+k+"Label",t(["天","小时","分","秒"][i],["Days","Hours","Min","Sec"][i]));});
- out("countSchedule",t("2027 年 1 月 25 日 00:00（UTC+8）开放首笔领取；3 月 25 日完成全部解锁。","First unlock: Jan 25, 2027 at 00:00 (UTC+8). Final unlock: Mar 25, 2027."));
+ out("countSchedule",t("2027 年 1 月 25 日 00:00（UTC+8）开放首笔领取。","First claim opens Jan 25, 2027 at 00:00 (UTC+8)."));
  out("countDemo",t("领取尚未开放，请留意开始时间。","Claims are not open yet. See the schedule above."));
  $("countDemo").hidden=ui.snapshot?.ready===true;
  out("unlockTitleText",t("60 天解锁进度","60-day unlock progress"));
