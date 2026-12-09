@@ -44,20 +44,52 @@ function randomId(count){
  return sample%count+1n;
 }
 
-async function readWish(){
+// Draw without replacement using a lazy Fisher–Yates shuffle of NFT IDs.
+let remaining=0n, pending=0n, held="", last="", roundShown=0;
+const swaps=new Map(), shown=new Set();
+
+async function readChain(fn){
  for(const source of providers){
   try{
    if(!source.verified){
     if(await source.rpc.send("eth_chainId",[])!=="0x38"||!same(await source.contract.pool(),pool))continue;
     source.verified=true;
    }
-   const count=await source.contract.totalMinted();
-   if(!count)return "";
-   const id=randomId(count);
-   if(!same(await source.contract.ownerOf(id),pool))return "";
-   return publicExcerpt(await source.contract.wishText(id));
+   return await fn(source.contract);
   }catch{/* Try the other public BSC node. */}
  }
+ throw Error("no verified BSC reader");
+}
+function nextId(){
+ const slot=randomId(remaining);
+ const id=swaps.get(slot)??slot;
+ if(slot!==remaining)swaps.set(slot,swaps.get(remaining)??remaining);
+ swaps.delete(remaining);
+ remaining--;
+ return id;
+}
+async function readWish(){
+ try{
+  if(!remaining&&!pending){
+   if(held){const value=held;held="";return value;}
+   remaining=await readChain(c=>c.totalMinted());
+   swaps.clear();shown.clear();roundShown=0;
+  }
+  // Bound work per tick if many wishes cannot be shown.
+  for(let i=0;i<8&&(remaining||pending)&&active();i++){
+   if(!pending)pending=nextId();
+   const id=pending;
+   const value=await readChain(async c=>same(await c.ownerOf(id),pool)?publicExcerpt(await c.wishText(id)):"");
+   if(!active())return "";
+   pending=0n;
+   const key=value.normalize("NFKC");
+   if(!value||shown.has(key))continue;
+   shown.add(key);
+   if(!roundShown&&key===last){held=value;continue;}
+   roundShown++;return value;
+  }
+  if(!remaining&&!pending&&held){const value=held;held="";return value;}
+ }catch{/* Keep a pending ID for the next tick after a network failure. */}
  return "";
 }
 
@@ -83,22 +115,22 @@ async function draw(){
    const where=Math.floor(Math.random()*3);
    text.classList.toggle("is-left",where===0);
    text.classList.toggle("is-right",where===2);
-   copy.textContent=wish;
+   last=wish.normalize("NFKC");copy.textContent=wish;
    text.classList.add("is-floating");
-   hide=setTimeout(()=>text.classList.remove("is-floating"),5100);
-   clear=setTimeout(()=>{copy.textContent="";},6000);
+   hide=setTimeout(()=>text.classList.remove("is-floating"),2550);
+   clear=setTimeout(()=>{copy.textContent="";},3000);
   }
  }finally{
   reading=false;
-  schedule(8000+Math.random()*7000);
+  schedule(4000+Math.random()*3500);
  }
 }
 
 if("IntersectionObserver" in globalThis){
  new IntersectionObserver(entries=>{
   visible=entries[0].isIntersecting;
-  if(active())schedule(950);else reset();
+  if(active())schedule(475);else reset();
  },{threshold:.25}).observe(banner);
-}else{visible=true;schedule(950);}
-document.addEventListener("visibilitychange",()=>{if(active())schedule(950);else reset();});
+}else{visible=true;schedule(475);}
+document.addEventListener("visibilitychange",()=>{if(active())schedule(475);else reset();});
 })();
