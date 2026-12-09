@@ -98,8 +98,8 @@ globalThis.POTATO_LAYOUT_LOCALE=Object.freeze({
     "Battle with unlocked tokens"
   ],
   "taskPlayRule": [
-    "使用已解锁代币，每完成一局对战",
-    "For each completed battle with unlocked tokens"
+    "每局奖励",
+    "Reward per match"
   ],
   "taskPlayBtn": [
     "去游戏场对战",
@@ -114,8 +114,8 @@ globalThis.POTATO_LAYOUT_LOCALE=Object.freeze({
     "Join the Potato Community"
   ],
   "communityPending": [
-    "Telegram 直达 ANOME 官方群；财神道义 DeBox 邀请链接待核实。",
-    "Telegram opens the official ANOME group. The Caishen Daoyi DeBox invitation is pending verification."
+    "Telegram 直达 ANOME 官方群，DeBox 直达财神道义社区。",
+    "Telegram opens the official ANOME group; DeBox opens the Caishen Daoyi community."
   ],
   "wishTitle": [
     "财神祈福池",
