@@ -1,4 +1,6 @@
 globalThis.POTATO_LAYOUT_LOCALE=Object.freeze({
+  "wishLoop": ["没有新捐赠时，每轮分配会逐步变少；新捐赠到账后，会补充下一轮的可分配余额。", "Payouts decrease as the pool shrinks. New donations replenish the balance for the next round."],
+  "wishSkip": ["跳过捐赠", "Skip donation"],
   "brand": [
     "土豆社区",
     "Potato Community"
@@ -128,8 +130,8 @@ globalThis.POTATO_LAYOUT_LOCALE=Object.freeze({
     "Donate & make a wish"
   ],
   "wishLocal": [
-    "祈福池暂未开放捐赠。心愿仅在本机，不上传或保存。",
-    "Donations are not open. Your wish stays in this browser and is not saved or uploaded."
+    "心愿仅在本机，不上传或保存。捐赠自愿，仅通过钱包确认。",
+    "Your wish stays in this browser and is not saved or uploaded. Donation is optional and confirmed in your wallet."
   ],
   "wishRulePlan": [
     "计划规则",
@@ -140,16 +142,16 @@ globalThis.POTATO_LAYOUT_LOCALE=Object.freeze({
     "All pool donations will be publicly recorded on-chain"
   ],
   "wishRuleReturn": [
-    "每 6 天一次，每次将池内资产的 6% 撒还给人间。",
-    "Every 6 days, 6% of the pool’s assets will be distributed back."
+    "每 6 天可结算一轮，按各币种剩余可分配余额的 6%，在白名单地址间等分。结算和发放需链上交易触发。",
+    "Every six days, 6% of each asset’s available balance can be split equally among allowlisted wallets. Settlement and delivery require on-chain transactions."
   ],
   "wishEligible": [
     "土豆社区白名单地址都将有资格获得财神祈福池的功德空投",
     "All allowlisted Potato Community wallets will be eligible for the Fortune Wishing Pool airdrop."
   ],
   "wishEligibleNote": [
-    "合约启用后生效，资格不要求捐赠。",
-    "Eligibility begins when the pool goes live. No donation is required."
+    "在白名单内即可参加，不要求捐赠。",
+    "Allowlisted wallets qualify; no donation is required."
   ],
   "wishContractTitle": [
     "查看许愿池链上合约",

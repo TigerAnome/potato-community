@@ -100,9 +100,6 @@ function translate(){
 $("language").addEventListener("click",()=>{lang=lang==="zh"?"en":"zh";document.documentElement.lang=lang==="zh"?"zh-CN":"en";$("langLabel").textContent=lang==="zh"?"EN":"中文";translate()});
 function fold(trigger,target){$(trigger).addEventListener("click",()=>{const el=$(target);el.hidden=!el.hidden;$(trigger).setAttribute("aria-expanded",String(!el.hidden))});}
 fold("toggleIntro","heroIntro");fold("toggleAttendance","attendanceDetails");
-$("wishForm").addEventListener("submit",ev=>{ev.preventDefault(); $("wishDialog").showModal()});
-$("wishClose").addEventListener("click",()=>$("wishDialog").close());
-$("wishFinish").addEventListener("click",()=>$("wishDialog").close());
 $("closeSuccess").addEventListener("click",()=>$("claimSuccess").close());
 $("connect").addEventListener("click",async()=>{
  const w=globalThis.ethereum;if(!w){status(t("请在 TP 或其他支持 BSC 的钱包浏览器打开。","Open this page inside TP or another BSC wallet browser."));return}

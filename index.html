@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://bsc-dataseed.bnbchain.org https://bsc-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#07040f"><meta name="color-scheme" content="dark"><title>土豆社区专属活动</title><link rel="stylesheet" href="style.css?v=main-layout-2"><link rel="icon" type="image/svg+xml" href="potato.svg"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://bsc-dataseed.bnbchain.org https://bsc-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#07040f"><meta name="color-scheme" content="dark"><title>土豆社区专属活动</title><link rel="stylesheet" href="style.css?v=main-fortune-1"><link rel="icon" type="image/svg+xml" href="potato.svg"></head>
 <body><svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7.5a2.5 2.5 0 0 1 2-2.4l11-2v4.4M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8.5a2 2 0 0 0-2-2H3Zm18 4h-5a2 2 0 0 0 0 4h5"/><path d="M16 13.5h.01"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></symbol>
@@ -60,12 +60,13 @@
     <label for="wishText" data-i18n="wishLabel">写下你的心愿</label>
     <textarea id="wishText" maxlength="160" rows="2" required></textarea>
     <button class="wish-primary" id="wishOpen" type="submit" aria-haspopup="dialog" data-i18n="wishConfirm">捐功德许心愿</button>
-    <p class="wish-note" id="wishLocal" data-i18n="wishLocal">祈福池暂未开放捐赠。心愿仅在本机，不上传或保存。</p>
+    <p class="wish-note" id="wishLocal" data-i18n="wishLocal">心愿仅在本机，不上传或保存。捐赠自愿，仅通过钱包确认。</p>
   </form>
   <div class="wish-rule">
     <svg class="ico" aria-hidden="true"><use href="#spark"/></svg>
     <p><span class="wish-rule-tag" data-i18n="wishRulePlan">计划规则</span><strong data-i18n="wishRulePublic">许愿池所有功德捐赠公开上链</strong><span data-i18n="wishRuleReturn">每 6 天一次，每次将池内资产的 6% 撒还给人间。</span></p>
   </div>
+  <p class="wish-note" data-i18n="wishLoop">没有新捐赠时，每轮分配会逐步变少；新捐赠到账后，会补充下一轮的可分配余额。</p>
   <aside class="wish-eligibility">
     <svg class="ico" aria-hidden="true"><use href="#check"/></svg>
     <div><strong data-i18n="wishEligible">土豆社区白名单地址都将有资格获得财神祈福池的功德空投</strong><p data-i18n="wishEligibleNote">合约启用后生效，资格不要求捐赠。</p></div>
@@ -89,7 +90,14 @@
 <dialog id="wishDialog" aria-labelledby="wishHeading">
 <div class="wish-inner">
 <div class="wish-dialog-heading"><h2 id="wishHeading" data-i18n="wishTitle">财神祈福池</h2><button id="wishClose" type="button" data-i18n="closeSuccess">关闭</button></div>
-<div class="wish-note"><p data-i18n="wishPending">财神祈福池暂未开放捐赠。本次不会连接钱包或转账。</p><button id="wishFinish" type="button" data-i18n="closeSuccess">关闭</button></div>
+<form id="donationMain">
+<p id="wishTip">捐赠自愿，心愿内容不会上链。</p>
+<label id="wishTokenLabel" for="wishChoice">选择捐赠资产</label><select id="wishChoice" disabled></select>
+<label id="wishQuantity" for="wishValue">捐赠数量</label><input id="wishValue" type="text" inputmode="decimal" maxlength="40" autocomplete="off" required>
+<p id="wishAssetAddress" class="wish-note"></p>
+<div class="wish-actions"><button id="wishFinish" type="button" data-i18n="wishSkip">跳过捐赠</button><button id="wishDonateNow" type="submit" class="claim" disabled>确认捐赠</button></div>
+<p id="wishDonationStatus" class="wish-note" role="status" aria-live="polite"></p><a id="wishReceiptLink" hidden target="_blank" rel="noopener noreferrer">查看链上交易</a>
+</form>
 </div>
 </dialog>
-<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=main-layout-2"></script><script src="app.js?v=main-layout-2"></script></body></html>
+<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=main-fortune-1"></script><script src="app.js?v=main-fortune-1"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=main-fortune-1"></script></body></html>

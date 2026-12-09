@@ -82,3 +82,7 @@
 #chainlinks {display:flex;gap:1rem;flex-wrap:wrap}
 #chainlinks a {color:#bfa2ff;font-weight:650;text-underline-offset:3px}
 #notice {min-height:1.35em}
+#wishChoice,#wishValue {width:100%;margin:.25rem 0 .7rem;padding:.65rem .75rem;background:#151020;color:#f4eaff;border:1px solid #8664a8;border-radius:12px;font:inherit}
+#wishDonationStatus,#wishAssetAddress,#wishPoolState{overflow-wrap:anywhere}
+#wishPoolState{display:block;margin-top:.65rem}
+#wishReceiptLink{color:#ceb0ff;text-decoration:underline}
