@@ -27,3 +27,20 @@
 .fortune-result-actions button{background:linear-gradient(115deg,#ffedb6,#ecc179);border-color:#ffdd92;color:#2b1933}
 .fortune-result-actions button:focus-visible,.fortune-result-actions a:focus-visible{outline:2px solid #fff0b1;outline-offset:2px}
 
+
+/* Align the overlay with the contained artwork, including on wide displays. */
+.wish-water{position:absolute;top:50%;left:50%;width:min(100%,613px);aspect-ratio:1672/941;transform:translate(-50%,-50%);pointer-events:none}
+.wish-water-text{position:absolute;top:65%;left:50%;transform:translate(-50%,-49%);box-sizing:border-box;width:max-content;max-width:63%;margin:0;padding:.32em .75em;border-radius:.85em;color:#fff4d7;background:#160f39d9;box-shadow:0 0 1rem #7753ff58,inset 0 0 0 1px #d2a9ff55;text-shadow:0 1px 4px #0f092a;text-align:center;font-size:clamp(.75rem,2.9vw,1rem);font-weight:650;line-height:1.36;overflow-wrap:anywhere;opacity:0;transition:opacity .8s ease,transform .8s ease}
+.wish-water-text span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.wish-water-text.is-left{left:47%}
+.wish-water-text.is-right{left:53%}
+.wish-water-text.is-floating{opacity:1;transform:translate(-50%,-54%)}
+@media(prefers-reduced-motion:reduce){.wish-water-text{transition:none}.wish-water-text.is-floating{transform:translate(-50%,-50%)}}
+
+.fortune-draw{margin:0 0 12px;padding:8px 10px 10px;border-radius:16px;border:1px solid #b993636b;background:linear-gradient(140deg,#f6b95313,#8054b722)}
+#wishSuccess .fortune-draw p{margin:0 0 8px;color:#ffebbd;font-size:.875rem;line-height:1.48;text-wrap:pretty}
+.fortune-draw-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:7px 10px;box-sizing:border-box;border:1px solid #ffde93;border-radius:12px;background:linear-gradient(115deg,#ffefbc,#efc179);color:#28182b;text-decoration:none;font-weight:800}
+.fortune-draw-button .ico{width:19px;height:19px;flex:none}
+.fortune-draw-button:focus-visible{outline:2px solid #fff0b1;outline-offset:2px}
+.fortune-result-actions button{background:#2c1a43;color:#eee1ff;border-color:#8f6bb2}
+@media(max-width:350px){.wish-water-text span{-webkit-line-clamp:2}}

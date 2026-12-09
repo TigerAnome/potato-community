@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://bsc-dataseed.bnbchain.org https://bsc-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#07040f"><meta name="color-scheme" content="dark"><title>土豆社区专属活动</title><link rel="stylesheet" href="style.css?v=main-fortune-1">
-<link rel="stylesheet" href="fortune-ui.css?v=1">
+<link rel="stylesheet" href="fortune-ui.css?v=2">
 <link rel="icon" type="image/svg+xml" href="potato.svg"></head>
 <body><svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7.5a2.5 2.5 0 0 1 2-2.4l11-2v4.4M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8.5a2 2 0 0 0-2-2H3Zm18 4h-5a2 2 0 0 0 0 4h5"/><path d="M16 13.5h.01"/></symbol>
@@ -55,7 +55,7 @@
 <p data-i18n="communityPending">Telegram 直达 ANOME 官方群，DeBox 直达财神道义社区。</p>
 </section>
 <section class="wish-section" aria-labelledby="wishEntryTitle">
-<figure class="wish-banner"><img src="wish-fortune-celestial-ripple.webp" alt="九位财神并立在云上天宫，池中人间灯火间散落短字符，水面泛起浅浅涟漪" width="1672" height="941" loading="lazy"></figure>
+<figure class="wish-banner"><img src="wish-fortune-celestial-ripple.webp" alt="九位财神并立在云上天宫，池中人间灯火间散落短字符，水面泛起浅浅涟漪" width="1672" height="941" loading="lazy"><div class="wish-water" aria-hidden="true"><p id="wishWaterText" class="wish-water-text"></p></div></figure>
 <div class="wish-body">
   <h2 id="wishEntryTitle" data-i18n="wishTitle">财神祈福池</h2>
   <form id="wishForm">
@@ -92,7 +92,7 @@
 <div class="wish-inner">
 <div class="wish-dialog-heading"><h2 id="wishHeading" data-i18n="wishTitle">财神祈福池</h2><button id="wishClose" type="button" data-i18n="closeSuccess">关闭</button></div>
 <form id="donationMain">
-<p id="wishTip">捐赠自愿。提交后，心愿和钱包地址可能永久公开，NFT 归祈福池。</p>
+<p id="wishTip">捐赠自愿。心愿可能在水面展示，并与钱包地址一起永久公开。请勿填写个人信息。NFT 归祈福池。</p>
 <label id="wishTokenLabel" for="wishChoice">选择捐赠资产</label><select id="wishChoice" disabled></select>
 <div id="wishQuantity">捐赠数量（ANOME）</div>
 <div id="wishAmountGrid" role="group" aria-labelledby="wishQuantity">
@@ -107,13 +107,17 @@
 </form>
 </div>
 </dialog>
-<dialog id="wishSuccess" aria-labelledby="wishSuccessTitle" aria-describedby="wishSuccessCopy">
+<dialog id="wishSuccess" aria-labelledby="wishSuccessTitle" aria-describedby="wishSuccessCopy wishSuccessBlessing">
   <div class="fortune-result">
     <div class="fortune-result-mark"><svg class="ico" aria-hidden="true"><use href="#check"/></svg></div>
     <h2 id="wishSuccessTitle" tabindex="-1" autofocus>祈福成功</h2>
     <ol class="fortune-steps" id="wishSuccessSteps" aria-label="祈福进度"><li data-step="1" data-state="done"><span class="fortune-step-no" aria-hidden="true">✓</span><span data-step-title>授权</span></li><li data-step="2" data-state="done"><span class="fortune-step-no" aria-hidden="true">✓</span><span data-step-title>捐赠</span></li><li data-step="3" data-state="current" aria-current="step"><span class="fortune-step-no" aria-hidden="true">3</span><span data-step-title>完成</span></li></ol>
     <p id="wishSuccessCopy"></p>
+    <section class="fortune-draw" aria-labelledby="wishSuccessBlessing">
+      <p id="wishSuccessBlessing">恭喜祈福成功！九路财神加持，祝你好运满满。去 XNOME 抽张卡，试试手气吧！</p>
+      <a class="fortune-draw-button" href="https://www.xnome.xyz"><svg class="ico" aria-hidden="true"><use href="#spark"/></svg><span id="wishSuccessDrawLabel">去 XNOME 抽卡</span></a>
+    </section>
     <div class="fortune-result-actions"><button id="wishSuccessClose" type="button">关闭</button><a id="wishSuccessTx" target="_blank" rel="noopener noreferrer">查看链上交易</a></div>
   </div>
 </dialog>
-<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-progress-1"></script></body></html>
+<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-progress-2"></script><script src="wish-water.js?v=1"></script></body></html>

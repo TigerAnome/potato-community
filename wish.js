@@ -48,7 +48,7 @@ async function refresh(){
  $("wishPoolState").textContent=t("暂未能读取主网祈福池，请不要转账。","Could not verify the mainnet pool. Do not send funds.");
 }
 function render(){
- $("wishTip").textContent=t("捐赠自愿。提交后，心愿和钱包地址可能永久公开，NFT 归祈福池。","Donating is optional. The submitted wish and wallet address may be permanently public. The NFT goes to the pool.");
+ $("wishTip").textContent=t("捐赠自愿。心愿可能在水面展示，并与钱包地址一起永久公开。请勿填写个人信息。NFT 归祈福池。","Donating is optional. Wishes may appear on the pool surface. Your wish and wallet address may be permanently public. Do not include personal information. The NFT goes to the pool.");
  $("wishTokenLabel").textContent=t("选择捐赠资产","Donation asset");$("wishQuantity").textContent=t("捐赠数量（ANOME）","Amount (ANOME)");
  $("wishDonateNow").textContent=donateLabel();renderWishSteps();
  $("wishOtherOption").textContent=t("其他","Other");
@@ -175,6 +175,8 @@ function showSuccess(tx,id){
  finished=true;renderWishSteps();
  $("wishSuccessTitle").textContent=t("祈福成功","Wish confirmed");
  $("wishSuccessCopy").textContent=t("已捐赠 "+e.formatUnits(tx.amount,18).replace(/\.0$/,"")+" ANOME，心愿 NFT #"+id+" 已铸造给祈福池。","Donation of "+e.formatUnits(tx.amount,18).replace(/\.0$/,"")+" ANOME confirmed. Wish NFT #"+id+" was minted to the pool.");
+ $("wishSuccessBlessing").textContent=t("恭喜祈福成功！九路财神加持，祝你好运满满。去 XNOME 抽张卡，试试手气吧！","Congratulations! May the nine Gods of Wealth bring you good fortune. Try your luck with a card draw on XNOME!");
+ $("wishSuccessDrawLabel").textContent=t("去 XNOME 抽卡","Draw cards on XNOME");
  $("wishSuccessTx").href=official+"/tx/"+tx.hash;
  $("wishSuccessTx").textContent=t("查看链上交易","View on-chain transaction");
  $("wishSuccessClose").textContent=t("关闭","Close");
