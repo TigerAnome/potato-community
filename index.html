@@ -92,7 +92,9 @@
 <form id="donationMain">
 <p id="wishTip">捐赠自愿。提交捐赠交易后，心愿原文即可能被公开查看。</p>
 <label id="wishTokenLabel" for="wishChoice">选择捐赠资产</label><select id="wishChoice" disabled></select>
-<label id="wishQuantity" for="wishValue">捐赠数量</label><input id="wishValue" type="text" inputmode="decimal" maxlength="40" autocomplete="off" required>
+<label id="wishQuantity" for="wishAmountPreset">捐赠数量</label>
+<select id="wishAmountPreset"><option value="1" selected>1 ANOME</option><option value="100">100 ANOME</option><option value="1000">1,000 ANOME</option><option value="10000">10,000 ANOME</option><option id="wishOtherOption" value="other">其他</option></select>
+<div id="wishCustomAmount" hidden><label id="wishCustomLabel" for="wishValue">手动输入 ANOME 数量</label><input id="wishValue" type="text" inputmode="decimal" maxlength="40" autocomplete="off"></div>
 <p id="wishAssetAddress" class="wish-note"></p>
 <label for="wishPublicConsent" style="display:flex;gap:.65rem;align-items:flex-start;margin:0 0 .35rem;line-height:1.55"><input id="wishPublicConsent" type="checkbox" style="flex:none;width:1.1rem;height:1.1rem;padding:0;min-height:0;margin:.25rem 0 0" required><span id="wishConsentText">我同意公开心愿原文与捐赠钱包地址。交易失败也可能留下永久记录。NFT 直接归祈福池，不可取回。请勿填写个人资料。</span></label>
 <p id="wishStepTip" class="wish-note">首次使用可能需要先在钱包授权本次 ANOME 金额；捐赠和铸造在下一笔交易中一起完成。</p>
@@ -101,4 +103,13 @@
 </form>
 </div>
 </dialog>
-<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-wallet-step-2"></script></body></html>
+<dialog id="wishSuccess" aria-labelledby="wishSuccessTitle" aria-describedby="wishSuccessCopy" style="width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #8a62ad;border-radius:22px;background:linear-gradient(145deg,#35204d,#1a112c);color:var(--ink);padding:0;box-shadow:0 12px 60px #000a">
+  <div class="claim-success-inner">
+    <div class="success-mark"><svg class="ico" aria-hidden="true"><use href="#check"/></svg></div>
+    <h2 id="wishSuccessTitle">祈福成功</h2>
+    <p id="wishSuccessCopy"></p>
+    <div class="success-actions"><button id="wishSuccessClose" type="button" autofocus>关闭</button><a id="wishSuccessTx" class="success-game" target="_blank" rel="noopener noreferrer">查看链上交易</a></div>
+  </div>
+</dialog>
+<style>#wishSuccess::backdrop{background:#080412bf;backdrop-filter:blur(3px)}#wishSuccess h2{color:#fbe3a5;margin:.2rem 0 .6rem}#wishSuccess p{line-height:1.6;margin:0 0 1rem}</style>
+<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-success-2"></script></body></html>
