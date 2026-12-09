@@ -1,0 +1,1 @@
+globalThis.POTATO_MAINNET=Object.freeze({"chainId":56,"pool":"0x27EDEd3Fe2A73E3C92f69F845B0773Bf0023Aa11","token":"0x6BC3855827fa6EE1229C937A26BB9fCA1a0FfBf0","root":"0xba41f3ce62c2101f3c2f848ea567f383c09f5b53ef809fcb305b3f3200cce3d1","total":"17207228260600000000000000","start":1800806400,"transactionsEnabled":false,"expectedOwner":null});
