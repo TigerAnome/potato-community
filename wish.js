@@ -48,13 +48,12 @@ async function refresh(){
  $("wishPoolState").textContent=t("暂未能读取主网祈福池，请不要转账。","Could not verify the mainnet pool. Do not send funds.");
 }
 function render(){
- $("wishTip").textContent=t("捐赠自愿。提交捐赠交易后，心愿原文即可能被公开查看。","Donating is optional. Your wish may be visible as soon as the donation transaction is submitted, even if it fails.");
- $("wishTokenLabel").textContent=t("选择捐赠资产","Donation asset");$("wishQuantity").textContent=t("捐赠数量","Amount");
+ $("wishTip").textContent=t("捐赠自愿。提交后，心愿和钱包地址可能永久公开，NFT 归祈福池。","Donating is optional. The submitted wish and wallet address may be permanently public. The NFT goes to the pool.");
+ $("wishTokenLabel").textContent=t("选择捐赠资产","Donation asset");$("wishQuantity").textContent=t("捐赠数量（ANOME）","Amount (ANOME)");
  $("wishDonateNow").textContent=donateLabel();
  $("wishOtherOption").textContent=t("其他","Other");
  $("wishCustomLabel").textContent=t("手动输入 ANOME 数量","Enter ANOME amount");
  const l=$("wishReceiptLink");l.textContent=l.dataset.kind==="approve"?t("查看授权交易","View approval transaction"):t("查看链上交易","View on-chain transaction");
- $("wishConsentText").textContent=t("我同意公开心愿原文与捐赠钱包地址。交易失败也可能留下永久记录。NFT 直接归祈福池，不可取回。请勿填写个人资料。","I agree to make my wish and donating wallet address public. Even a failed transaction may leave a permanent record. The NFT goes directly to the pool and cannot be recovered. Do not include personal information.");
  $("wishStepTip").textContent=t("首次使用可能需要先在钱包授权本次 ANOME 金额；捐赠和铸造在下一笔交易中一起完成。","First use may require a separate approval for this ANOME amount. The donation and mint happen together in the following transaction.");
  const select=$("wishChoice");const prev=select.value;select.replaceChildren(...choices.filter(a=>eq(a.address,cfg.anome)).map(a=>{const opt=document.createElement("option");opt.value=a.address;opt.textContent=title(a);return opt;}));
  if(choices.some(a=>eq(a.address,prev)))select.value=prev;
@@ -78,7 +77,7 @@ function assetDetail(){
 }
 $("wishChoice").addEventListener("change",assetDetail);
 $("language").addEventListener("click",()=>queueMicrotask(render));
-$("wishForm").addEventListener("submit",ev=>{ev.preventDefault();if(!unresolvedDonation){prepared=null;status("");$("wishPublicConsent").checked=false;$("wishValue").value="";$("wishAmountPreset").value="1";applyPreset();}render();$("wishDialog").showModal();if(!selectedPool)void refresh();});
+$("wishForm").addEventListener("submit",ev=>{ev.preventDefault();if(!unresolvedDonation){prepared=null;status("");$("wishValue").value="";$("wishAmountPreset").value="1";applyPreset();}render();$("wishDialog").showModal();if(!selectedPool)void refresh();});
 for(const id of ["wishClose","wishFinish"])$(id).addEventListener("click",()=>$("wishDialog").close());
 let prepared=null, boundWallet=null;
 const nInterface=new e.Interface(nftABI), aInterface=new e.Interface(erc20abi);
@@ -94,10 +93,17 @@ function invalidate(){prepared=null;if(!busy&&!unresolvedDonation){status("");re
 function applyPreset(){
  const isOther=$("wishAmountPreset").value==="other";
  $("wishCustomAmount").hidden=!isOther;$("wishValue").required=isOther;
+ for(const button of $("wishAmountGrid").querySelectorAll("button[data-wish-amount]"))button.setAttribute("aria-pressed",String(button.dataset.wishAmount===$("wishAmountPreset").value));
 }
-$("wishAmountPreset").addEventListener("change",()=>{applyPreset();invalidate();if($("wishValue").required)$("wishValue").focus();});
+$("wishAmountGrid").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-wish-amount]");
+ if(!button||busy||unresolvedDonation)return;
+ const chosen=button.dataset.wishAmount;
+ if(!["1","100","1000","10000","other"].includes(chosen))return;
+ $("wishAmountPreset").value=chosen;
+ applyPreset();invalidate();if($("wishValue").required)$("wishValue").focus();
+});
 $("wishValue").addEventListener("input",invalidate);
-$("wishPublicConsent").addEventListener("change",invalidate);
 $("wishText").addEventListener("input",invalidate);
 function describeError(err,phase){
  const code=err?.code??err?.error?.code;
@@ -120,7 +126,6 @@ function walletForPage(){
 function snapshot(){
  const preset=$("wishAmountPreset").value;
  const val=preset==="other"?$("wishValue").value.trim():preset,wish=$("wishText").value.trim();
- if(!$("wishPublicConsent").checked){status(t("请先确认心愿公开上链。","Confirm public on-chain disclosure first."));return null;}
  if(!wish||new TextEncoder().encode(wish).length>280||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(wish)){status(t("心愿需为 1–280 字节（约 93 个汉字），不能含控制字符。","Use 1–280 UTF-8 bytes, without control characters."));return null;}
  if(!eq($("wishChoice").value,cfg.anome)||!(/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(val))){status(t("请输入正数 ANOME 金额。","Enter a positive ANOME amount."));return null;}
  let amount;try{amount=e.parseUnits(val,18);if(amount<=0n||amount>e.MaxUint256)throw Error()}catch{status(t("金额或小数位无效。","Invalid amount or number of decimals."));return null;}
@@ -179,7 +184,7 @@ async function checkPending(){
  const paid=r.logs.filter(l=>eq(l.address,cfg.anome)).map(l=>decode(aInterface,l)).some(l=>l?.name==="Transfer"&&eq(l.args[0],tx.account)&&eq(l.args[1],cfg.pool)&&l.args[2]===tx.amount);
  const minted=done&&r.logs.filter(l=>eq(l.address,nftAddress)).map(l=>decode(nftTransfer,l)).some(l=>l?.name==="Transfer"&&eq(l.args[0],zero)&&eq(l.args[1],cfg.pool)&&l.args[2]===done.args[1]);
  if(!eq(r.to,nftAddress)||!minted||!paid){keep(tx);status(t("交易存在，但页面未核实捐赠与铸造结果。请不要再次发送。","Transaction found, but donation and mint are not verified. Do not send again."));return;}
- $("wishText").value="";$("wishValue").value="";$("wishAmountPreset").value="1";applyPreset();$("wishPublicConsent").checked=false;showSuccess(tx,done.args[1]);
+ $("wishText").value="";$("wishValue").value="";$("wishAmountPreset").value="1";applyPreset();showSuccess(tx,done.args[1]);
  status(t("捐赠已到账，心愿 NFT #"+done.args[1]+" 已铸造给祈福池。","Donation received. Wish NFT #"+done.args[1]+" was minted to the pool."));void refresh();
 }
 $("donationMain").addEventListener("submit",async ev=>{
