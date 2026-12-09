@@ -90,13 +90,15 @@
 <div class="wish-inner">
 <div class="wish-dialog-heading"><h2 id="wishHeading" data-i18n="wishTitle">财神祈福池</h2><button id="wishClose" type="button" data-i18n="closeSuccess">关闭</button></div>
 <form id="donationMain">
-<p id="wishTip">捐赠自愿，心愿内容不会上链。</p>
+<p id="wishTip">捐赠自愿。提交捐赠交易后，心愿原文即可能被公开查看。</p>
 <label id="wishTokenLabel" for="wishChoice">选择捐赠资产</label><select id="wishChoice" disabled></select>
 <label id="wishQuantity" for="wishValue">捐赠数量</label><input id="wishValue" type="text" inputmode="decimal" maxlength="40" autocomplete="off" required>
 <p id="wishAssetAddress" class="wish-note"></p>
+<label for="wishPublicConsent" style="display:flex;gap:.65rem;align-items:flex-start;margin:0 0 .35rem;line-height:1.55"><input id="wishPublicConsent" type="checkbox" style="flex:none;width:1.1rem;height:1.1rem;padding:0;min-height:0;margin:.25rem 0 0" required><span id="wishConsentText">我同意公开心愿原文与捐赠钱包地址。交易失败也可能留下永久记录。NFT 直接归祈福池，不可取回。请勿填写个人资料。</span></label>
+<p id="wishStepTip" class="wish-note">首次使用可能需要先在钱包授权本次 ANOME 金额；捐赠和铸造在下一笔交易中一起完成。</p>
 <div class="wish-actions"><button id="wishFinish" type="button" data-i18n="wishSkip">跳过捐赠</button><button id="wishDonateNow" type="submit" class="claim" disabled>确认捐赠</button></div>
 <p id="wishDonationStatus" class="wish-note" role="status" aria-live="polite"></p><a id="wishReceiptLink" hidden target="_blank" rel="noopener noreferrer">查看链上交易</a>
 </form>
 </div>
 </dialog>
-<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=pool-ui-2"></script></body></html>
+<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-nft-1"></script></body></html>
