@@ -99,17 +99,19 @@
 <div id="wishCustomAmount" hidden><label id="wishCustomLabel" for="wishValue">手动输入 ANOME 数量</label><input id="wishValue" type="text" inputmode="decimal" maxlength="40" autocomplete="off"></div>
 <p id="wishAssetAddress" class="wish-note"></p>
 <p id="wishStepTip" class="wish-note">首次使用可能需要先在钱包授权本次 ANOME 金额；捐赠和铸造在下一笔交易中一起完成。</p>
+<ol class="fortune-steps" id="wishSteps" aria-label="祈福进度"><li data-step="1" data-state="current" aria-current="step"><span class="fortune-step-no" aria-hidden="true">1</span><span data-step-title>授权</span></li><li data-step="2" data-state="next"><span class="fortune-step-no" aria-hidden="true">2</span><span data-step-title>捐赠</span></li><li data-step="3" data-state="next"><span class="fortune-step-no" aria-hidden="true">3</span><span data-step-title>完成</span></li></ol>
 <div class="wish-actions"><button id="wishFinish" type="button" data-i18n="wishSkip">跳过捐赠</button><button id="wishDonateNow" type="submit" class="claim" disabled>确认捐赠</button></div>
 <p id="wishDonationStatus" class="wish-note" role="status" aria-live="polite"></p><a id="wishReceiptLink" hidden target="_blank" rel="noopener noreferrer">查看链上交易</a>
 </form>
 </div>
 </dialog>
-<dialog id="wishSuccess" aria-labelledby="wishSuccessTitle" aria-describedby="wishSuccessCopy" style="width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #8a62ad;border-radius:22px;background:linear-gradient(145deg,#35204d,#1a112c);color:var(--ink);padding:0;box-shadow:0 12px 60px #000a">
-  <div class="claim-success-inner">
-    <div class="success-mark"><svg class="ico" aria-hidden="true"><use href="#check"/></svg></div>
-    <h2 id="wishSuccessTitle">祈福成功</h2>
+<dialog id="wishSuccess" aria-labelledby="wishSuccessTitle" aria-describedby="wishSuccessCopy">
+  <div class="fortune-result">
+    <div class="fortune-result-mark"><svg class="ico" aria-hidden="true"><use href="#check"/></svg></div>
+    <h2 id="wishSuccessTitle" tabindex="-1" autofocus>祈福成功</h2>
+    <ol class="fortune-steps" id="wishSuccessSteps" aria-label="祈福进度"><li data-step="1" data-state="done"><span class="fortune-step-no" aria-hidden="true">✓</span><span data-step-title>授权</span></li><li data-step="2" data-state="done"><span class="fortune-step-no" aria-hidden="true">✓</span><span data-step-title>捐赠</span></li><li data-step="3" data-state="current" aria-current="step"><span class="fortune-step-no" aria-hidden="true">3</span><span data-step-title>完成</span></li></ol>
     <p id="wishSuccessCopy"></p>
-    <div class="success-actions"><button id="wishSuccessClose" type="button" autofocus>关闭</button><a id="wishSuccessTx" class="success-game" target="_blank" rel="noopener noreferrer">查看链上交易</a></div>
+    <div class="fortune-result-actions"><button id="wishSuccessClose" type="button">关闭</button><a id="wishSuccessTx" target="_blank" rel="noopener noreferrer">查看链上交易</a></div>
   </div>
 </dialog>
 <style>#wishAmountGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -117,4 +119,28 @@
 #wishDialog #wishAmountGrid button[aria-pressed="true"]{background:#6133a0;border-color:#d5aaff;color:#fff}
 #wishDialog #wishAmountGrid button:focus-visible{outline:2px solid #6ae9ff;outline-offset:2px}
 #wishSuccess::backdrop{background:#080412bf;backdrop-filter:blur(3px)}#wishSuccess h2{color:#fbe3a5;margin:.2rem 0 .6rem}#wishSuccess p{line-height:1.6;margin:0 0 1rem}</style>
-<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-amount-buttons-1"></script></body></html>
+<style>.fortune-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0;padding:0;list-style:none}
+.fortune-steps li{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap;padding:4px 3px;border:1px solid #634883;border-radius:10px;background:#201332;color:#b7a0cf;font-size:clamp(.72rem,2.8vw,.875rem);font-weight:700;box-sizing:border-box}
+.fortune-step-no{display:inline-grid;place-items:center;flex:0 0 19px;height:19px;border-radius:50%;background:#3d2859;color:#e8d7fb;font-size:.7rem}
+.fortune-steps li[data-state="done"]{border-color:#427d6f;color:#b5eadc;background:#182d30}
+.fortune-steps li[data-state="done"] .fortune-step-no{background:#255d53;color:#cefbed}
+.fortune-steps li[data-state="current"]{border-color:#d69248;background:#3d2834;color:#ffd69a}
+.fortune-steps li[data-state="current"] .fortune-step-no{background:#a45e25;color:#fff0dd}
+.fortune-steps li[data-state="current"][data-step="2"],.fortune-steps li[data-state="current"][data-step="3"]{border-color:#71d696;background:#163b36;color:#b7f6cc}
+.fortune-steps li[data-state="current"][data-step="2"] .fortune-step-no,.fortune-steps li[data-state="current"][data-step="3"] .fortune-step-no{background:#296549;color:#dcffe7}
+#wishDialog #wishDonateNow[data-action="approve"]:not(:disabled){background:linear-gradient(110deg,#ffc47e,#ef9245);color:#321707;border-color:#ffc686;box-shadow:0 4px 18px #d878282c}
+#wishDialog #wishDonateNow[data-action="mint"]:not(:disabled){background:linear-gradient(110deg,#8cffab,#42d88d);color:#08261a;border-color:#91ffb1;box-shadow:0 4px 18px #3af59129}
+#wishSuccess{position:fixed;inset:0;margin:auto;width:min(465px,calc(100% - 30px));height:fit-content;max-height:calc(100dvh - 28px);overflow:auto;border:0!important;border-radius:24px!important;background:transparent!important;padding:0!important;box-shadow:0 18px 54px #06020cb0;color:var(--ink)}
+#wishSuccess::backdrop{background:#090413ba;backdrop-filter:blur(4px)}
+.fortune-result{padding:21px 20px 20px;text-align:center;background:radial-gradient(ellipse at 50% 0,#4a2869 0,transparent 67%),linear-gradient(145deg,#2d1a44,#190f2a);border:1px solid #9f77c0;border-radius:24px;box-sizing:border-box}
+.fortune-result-mark{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 8px;border-radius:50%;background:#4b3457;border:1px solid #e9b875;color:#ffe4a6}
+.fortune-result-mark .ico{width:27px;height:27px}
+#wishSuccess h2{color:#ffe2a6;margin:0 0 13px;font-size:1.38rem}
+#wishSuccess h2:focus{outline:none}
+#wishSuccess p{color:#e0d1ee;margin:12px 0 14px;line-height:1.62;font-size:.95rem}
+.fortune-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fortune-result-actions button,.fortune-result-actions a{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:6px 5px;border:1px solid #8f6bb2;border-radius:12px;text-decoration:none;font-size:.86rem;font-weight:750;background:#2c1a43;color:#eee1ff}
+.fortune-result-actions button{background:linear-gradient(115deg,#ffedb6,#ecc179);border-color:#ffdd92;color:#2b1933}
+.fortune-result-actions button:focus-visible,.fortune-result-actions a:focus-visible{outline:2px solid #fff0b1;outline-offset:2px}
+</style>
+<script src="ethers.umd.min.js"></script><script src="config.js?v=main-layout-2"></script><script src="locale.js?v=pool-ui-2"></script><script src="app.js?v=pool-ui-2"></script><script src="wish-config.js?v=main-fortune-1"></script><script src="wish.js?v=wish-progress-1"></script></body></html>
