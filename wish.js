@@ -8,9 +8,9 @@ const network=e.Network.from(56), zero=e.ZeroAddress, status=s=>{$("wishDonation
 const official="https://bscscan.com";
 const nftAddress="0x74f75f2A96Dedc215dBEA82f4e1632Fb35B18F3b";
 const nftABI=["function pool() view returns(address)","function anome() view returns(address)","function donateAndMint(uint256 amount,string wish) returns(uint256)","event WishDonated(address indexed donor,uint256 indexed tokenId,uint256 amount)"];
-const erc20abi=["function balanceOf(address) view returns(uint256)","function allowance(address,address) view returns(uint256)","function approve(address,uint256) returns(bool)","event Transfer(address indexed from,address indexed to,uint256 value)"];
+const erc20abi=["function balanceOf(address) view returns(uint256)","function allowance(address,address) view returns(uint256)","function approve(address,uint256) returns(bool)","event Transfer(address indexed from,address indexed to,uint256 value)","event Approval(address indexed owner,address indexed spender,uint256 value)"];
 const nftTransfer=new e.Interface(["event Transfer(address indexed from,address indexed to,uint256 indexed tokenId)"]);
-let unresolvedDonation=null, approvalOutstanding=false;
+let unresolvedDonation=null;
 let selectedPool=null, reader=null, choices=[], busy=false, next=null, free=null;
 const okAddress=e.isAddress(cfg?.pool)&&e.isAddress(cfg?.anome)&&cfg.recipientCount===101&&cfg.period===518400;
 function title(a){
@@ -50,12 +50,12 @@ async function refresh(){
 function render(){
  $("wishTip").textContent=t("捐赠自愿。提交捐赠交易后，心愿原文即可能被公开查看。","Donating is optional. Your wish may be visible as soon as the donation transaction is submitted, even if it fails.");
  $("wishTokenLabel").textContent=t("选择捐赠资产","Donation asset");$("wishQuantity").textContent=t("捐赠数量","Amount");
- $("wishDonateNow").textContent=t("确认捐赠","Confirm donation");$("wishReceiptLink").textContent=t("查看链上交易","View on-chain transaction");
+ $("wishDonateNow").textContent=donateLabel();$("wishReceiptLink").textContent=t("查看链上交易","View on-chain transaction");
  $("wishConsentText").textContent=t("我同意公开心愿原文与捐赠钱包地址。交易失败也可能留下永久记录。NFT 直接归祈福池，不可取回。请勿填写个人资料。","I agree to make my wish and donating wallet address public. Even a failed transaction may leave a permanent record. The NFT goes directly to the pool and cannot be recovered. Do not include personal information.");
  $("wishStepTip").textContent=t("首次使用可能需要先在钱包授权本次 ANOME 金额；捐赠和铸造在下一笔交易中一起完成。","First use may require a separate approval for this ANOME amount. The donation and mint happen together in the following transaction.");
  const select=$("wishChoice");const prev=select.value;select.replaceChildren(...choices.filter(a=>eq(a.address,cfg.anome)).map(a=>{const opt=document.createElement("option");opt.value=a.address;opt.textContent=title(a);return opt;}));
  if(choices.some(a=>eq(a.address,prev)))select.value=prev;
- select.disabled=!choices.length||busy; $("wishDonateNow").disabled=!selectedPool||busy||!!unresolvedDonation;
+ select.disabled=!choices.length||busy; $("wishDonateNow").disabled=!selectedPool||busy;
  assetDetail();
  if(next!==null&&free!==null&&selectedPool){$("wishPoolState").hidden=false;const date=new Intl.DateTimeFormat(en()?"en-GB":"zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Shanghai",hour12:false}).format(Number(next)*1000);$("wishPoolState").textContent=t("Anome token 可分配余额："+e.formatUnits(free,18)+" · 最早可结算："+date+"（UTC+8）","Anome token available: "+e.formatUnits(free,18)+" · Earliest settlement: "+date+" (UTC+8)");}
 }
@@ -75,68 +75,124 @@ function assetDetail(){
 }
 $("wishChoice").addEventListener("change",assetDetail);
 $("language").addEventListener("click",()=>queueMicrotask(render));
-$("wishForm").addEventListener("submit",ev=>{ev.preventDefault();if(!unresolvedDonation){status("");$("wishPublicConsent").checked=false;}$("wishValue").value="";render();$("wishDialog").showModal();if(!selectedPool)void refresh();});
+$("wishForm").addEventListener("submit",ev=>{ev.preventDefault();if(!unresolvedDonation){prepared=null;status("");$("wishPublicConsent").checked=false;$("wishValue").value="";}render();$("wishDialog").showModal();if(!selectedPool)void refresh();});
 for(const id of ["wishClose","wishFinish"])$(id).addEventListener("click",()=>$("wishDialog").close());
+let prepared=null, boundWallet=null;
+const nInterface=new e.Interface(nftABI), aInterface=new e.Interface(erc20abi);
+const walletStages={
+ inspect:["检查余额并继续","Check balances and continue"],
+ connect:["连接钱包","Connect wallet"],
+ approve:["打开钱包授权","Open wallet to approve"],
+ mint:["打开钱包确认捐赠","Open wallet to donate"],
+ pending:["查看上次交易","Check previous transaction"],
+};
+function donateLabel(){const pair=walletStages[unresolvedDonation?"pending":prepared?.kind||"inspect"];return t(pair[0],pair[1]);}
+function invalidate(){prepared=null;if(!busy&&!unresolvedDonation){status("");render();}}
+$("wishValue").addEventListener("input",invalidate);
+$("wishPublicConsent").addEventListener("change",invalidate);
+$("wishText").addEventListener("input",invalidate);
+function describeError(err,phase){
+ const code=err?.code??err?.error?.code;
+ if(code===4001||code==="ACTION_REJECTED") return t("你已取消钱包操作。","Wallet request cancelled.");
+ if(code===-32002)return t("钱包可能还有未处理的请求，请先打开钱包检查。","A request may already be pending in your wallet.");
+ if(code===4900||code===4901)return t("钱包已断开或没有连接 BSC 主网，请检查网络。","Wallet disconnected or not on BSC mainnet.");
+ if(code===4200||code===-32601||code==="UNSUPPORTED_OPERATION")return t("当前钱包不支持这一步。请确认是在钱包 App 的 DApp 浏览器中打开。","This wallet does not support this step. Use the wallet app’s DApp browser.");
+ if(code==="INSUFFICIENT_FUNDS")return t("钱包提示 BNB 手续费不足。","The wallet reported insufficient BNB for gas.");
+ return phase==="inspect"?t("没能完成余额或手续费检查，尚未向钱包发送交易请求。","Balance or fee check failed. No wallet transaction was requested."):phase==="connect"?t("钱包连接没有完成，请回到钱包确认或检查待处理请求。","Wallet connection did not complete. Check your wallet for a pending request."):t("钱包没有返回交易号。请先检查钱包记录，不要连续提交。","The wallet did not return a transaction hash. Check its history before trying again.");
+}
+function walletForPage(){
+ const w=globalThis.ethereum;
+ if(typeof w?.request!=="function")return null;
+ if(w!==boundWallet){
+  boundWallet=w;
+  for(const k of ["accountsChanged","chainChanged","disconnect"]){try{w.on?.(k,invalidate);}catch{}}
+ }
+ return w;
+}
+function snapshot(){
+ const val=$("wishValue").value.trim(),wish=$("wishText").value.trim();
+ if(!$("wishPublicConsent").checked){status(t("请先确认心愿公开上链。","Confirm public on-chain disclosure first."));return null;}
+ if(!wish||new TextEncoder().encode(wish).length>280||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(wish)){status(t("心愿需为 1–280 字节（约 93 个汉字），不能含控制字符。","Use 1–280 UTF-8 bytes, without control characters."));return null;}
+ if(!eq($("wishChoice").value,cfg.anome)||!(/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(val))){status(t("请输入正数 ANOME 金额。","Enter a positive ANOME amount."));return null;}
+ let amount;try{amount=e.parseUnits(val,18);if(amount<=0n||amount>e.MaxUint256)throw Error()}catch{status(t("金额或小数位无效。","Invalid amount or number of decimals."));return null;}
+ return {val,amount,wish};
+}
+function validHash(h){return typeof h==="string"&&/^0x[0-9a-f]{64}$/i.test(h);}
+function showLink(hash,kind){
+ const a=$("wishReceiptLink");a.href=official+"/tx/"+hash;a.textContent=kind==="approve"?t("查看授权交易","View approval transaction"):t("查看链上交易","View on-chain transaction");a.hidden=false;
+}
+let waiting=null;
+function keep(tx){waiting=tx;unresolvedDonation=tx.hash;}
+function drop(){waiting=null;unresolvedDonation=null;}
+async function checkPending(){
+ if(!waiting||!reader)return;
+ let r=null;try{r=await reader.getTransactionReceipt(waiting.hash);}catch{}
+ if(!r){status(t("还未确认。请从钱包或交易链接核对，不要重复提交。","Not confirmed yet. Check your wallet or the transaction link; do not resubmit."));return;}
+ const tx=waiting;drop();
+ if(r.status!==1){status(t("链上交易失败，未完成这一笔操作。","The transaction failed on-chain."));return;}
+ const decode=(abi,l)=>{try{return abi.parseLog(l)}catch{return null}};
+ if(tx.kind==="approve"){
+  const approved=eq(r.to,cfg.anome)&&r.logs.some(l=>{if(!eq(l.address,cfg.anome))return false;const p=decode(aInterface,l);return p?.name==="Approval"&&eq(p.args[0],tx.account)&&eq(p.args[1],nftAddress)&&p.args[2]===tx.amount;});
+  if(!approved){status(t("未核实到本次授权，请先查看钱包记录。","Could not verify the approval. Check wallet history first."));return;}
+  status(t("授权已确认，还没有捐赠。请点「检查余额并继续」进入捐赠。","Approval confirmed. No donation yet. Select Check balances and continue."));return;
+ }
+ const done=r.logs.filter(l=>eq(l.address,nftAddress)).map(l=>decode(nInterface,l)).find(l=>l?.name==="WishDonated"&&eq(l.args[0],tx.account)&&l.args[2]===tx.amount);
+ const paid=r.logs.filter(l=>eq(l.address,cfg.anome)).map(l=>decode(aInterface,l)).some(l=>l?.name==="Transfer"&&eq(l.args[0],tx.account)&&eq(l.args[1],cfg.pool)&&l.args[2]===tx.amount);
+ const minted=done&&r.logs.filter(l=>eq(l.address,nftAddress)).map(l=>decode(nftTransfer,l)).some(l=>l?.name==="Transfer"&&eq(l.args[0],zero)&&eq(l.args[1],cfg.pool)&&l.args[2]===done.args[1]);
+ if(!eq(r.to,nftAddress)||!minted||!paid){keep(tx);status(t("交易存在，但页面未核实捐赠与铸造结果。请不要再次发送。","Transaction found, but donation and mint are not verified. Do not send again."));return;}
+ $("wishText").value="";$("wishValue").value="";$("wishPublicConsent").checked=false;
+ status(t("捐赠已到账，心愿 NFT #"+done.args[1]+" 已铸造给祈福池。","Donation received. Wish NFT #"+done.args[1]+" was minted to the pool."));void refresh();
+}
 $("donationMain").addEventListener("submit",async ev=>{
- ev.preventDefault();if(busy||!selectedPool||unresolvedDonation)return;
- const a=choices.find(a=>eq(a.address,$("wishChoice").value)), val=$("wishValue").value.trim();
- const wish=$("wishText").value.trim();
- if(!$("wishPublicConsent").checked){status(t("请先确认心愿公开上链。","Confirm public on-chain disclosure before proceeding."));return;}
- if(!wish||new TextEncoder().encode(wish).length>280||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(wish)){status(t("心愿需为 1–280 字节（约 93 个汉字），不能含控制字符。","Use 1–280 UTF-8 bytes, without control characters."));return;}
- if(!a||!eq(a.address,cfg.anome)||!(/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(val))){status(t("请输入正数 ANOME 金额。","Enter a positive ANOME amount."));return;}
- let amount;try{amount=e.parseUnits(val,18);if(amount<=0n||amount>e.MaxUint256)throw Error()}catch{status(t("金额或小数位无效。","Invalid amount or decimal precision."));return;}
- const w=globalThis.ethereum;if(!w){status(t("请用支持 BSC 的钱包浏览器打开本页。","Open this page in a BSC wallet browser."));return;}
- busy=true;render();$("wishReceiptLink").hidden=true;approvalOutstanding=false;
- let submitted=null, awaitingApproval=false;
+ ev.preventDefault();if(busy)return;
+ if(waiting){busy=true;try{await checkPending()}finally{busy=false;render()}return;}
+ if(!selectedPool||!reader){status(t("还未连接到 BSC 公共节点，未发起钱包交易。","BSC data is unavailable. No wallet transaction was requested."));return;}
+ const snap=snapshot();if(!snap)return;
+ const picked=prepared;const w=walletForPage();
+ if(!w){status(t("此浏览器未检测到钱包。请在钱包 App 内的 DApp 浏览器打开。","No wallet detected. Open in your wallet app’s DApp browser."));return;}
+ let phase="inspect";busy=true;
  try{
-  const [account]=await w.request({method:"eth_requestAccounts"});
-  if(!e.isAddress(account)||await w.request({method:"eth_chainId"})!=="0x38"){status(t("请先在钱包里切换到 BSC 主网。","Switch to BSC mainnet in your wallet."));return;}
-  const p=new e.BrowserProvider(w,network), signer=await p.getSigner(account);
-  const readToken=new e.Contract(cfg.anome,erc20abi,p), token=readToken.connect(signer), nft=new e.Contract(nftAddress,nftABI,signer);
-  const [dest,asset,enabled,bal,allow,gasBal,priceHex]=await Promise.all([nft.pool(),nft.anome(),selectedPool.assetEnabled(cfg.anome),readToken.balanceOf(account),readToken.allowance(account,nftAddress),p.getBalance(account),p.send("eth_gasPrice",[])]);
-  if(!enabled||!eq(dest,cfg.pool)||!eq(asset,cfg.anome))throw Error("contract");
-  if(bal<amount){status(t("这个 BSC 钱包的 ANOME 余额不足。","This BSC wallet does not have enough ANOME."));return;}
-  const price=BigInt(priceHex);if(price<=0n)throw Error("gasPrice");
-  let approveGas=0n,mintGas=600000n;
-  if(allow<amount)approveGas=await token.approve.estimateGas(nftAddress,amount);else mintGas=await nft.donateAndMint.estimateGas(amount,wish);
-  if(gasBal<(approveGas+mintGas)*price*12n/10n){status(t("这个 BSC 钱包的 BNB 不足以覆盖预计手续费。","This BSC wallet does not have enough BNB for estimated network fees."));return;}
-  if(allow<amount){
-   status(t("请先在钱包授权本次 ANOME 金额。授权不等于捐赠。","Approve only this ANOME amount in your wallet. Approval is not a donation."));
-   const approval=await token.approve(nftAddress,amount,{gasLimit:approveGas*12n/10n});
-   awaitingApproval=true;
-   $("wishReceiptLink").href=official+"/tx/"+approval.hash;$("wishReceiptLink").textContent=t("查看授权交易","View approval transaction");$("wishReceiptLink").hidden=false;
-   const ar=await approval.wait(1);if(ar?.status!==1)throw Error("approval");
-   awaitingApproval=false;approvalOutstanding=true;
+  if(picked?.kind==="connect"&&picked.w===w){
+   prepared=null;phase="connect";
+   const accounts=await w.request({method:"eth_requestAccounts"});
+   if(!e.isAddress(accounts?.[0]))throw Error("no account");
+   status(t("钱包已连接，请点「检查余额并继续」。","Wallet connected. Select Check balances and continue."));return;
   }
-  if(await w.request({method:"eth_chainId"})!=="0x38"||!eq((await w.request({method:"eth_accounts"}))[0],account))throw Error("walletChanged");
-  const [nowBal,nowAllowance,gasNow,newPrice]=await Promise.all([readToken.balanceOf(account),readToken.allowance(account,nftAddress),p.getBalance(account,"pending"),p.send("eth_gasPrice",[])]);
-  if(nowBal<amount||nowAllowance<amount)throw Error("changedBalance");
-  const exact=await nft.donateAndMint.estimateGas(amount,wish),limit=exact*12n/10n;
-  if(gasNow<limit*BigInt(newPrice)){status(t("BNB 不足，未发送捐赠交易。若已完成授权，可在钱包检查授权。","Not enough BNB. No donation transaction was sent. Check existing approvals in your wallet."));return;}
-  status(t("请在钱包确认捐赠与铸造。心愿将永久公开。","Confirm donation and mint in your wallet. Your wish will be permanently public."));
-  submitted=await nft.donateAndMint(amount,wish,{gasLimit:limit});
-  unresolvedDonation=submitted.hash;
-  $("wishReceiptLink").href=official+"/tx/"+submitted.hash;$("wishReceiptLink").textContent=t("查看链上交易","View on-chain transaction");$("wishReceiptLink").hidden=false;
-  status(t("已发送，等链上确认。请勿重复捐赠。","Submitted. Waiting for confirmation. Do not send again."));
-  const r=await submitted.wait(1);
-  if(r?.status===0){unresolvedDonation=null;throw Error("reverted");}
-  const decode=(abi,l)=>{try{return abi.parseLog(l)}catch{return null}};
-  const logs=r?.logs??[];
-  const done=logs.filter(l=>eq(l.address,nftAddress)).map(l=>decode(nft.interface,l)).find(l=>l?.name==="WishDonated"&&eq(l.args[0],account)&&l.args[2]===amount);
-  const paid=logs.filter(l=>eq(l.address,cfg.anome)).map(l=>decode(readToken.interface,l)).some(l=>l?.name==="Transfer"&&eq(l.args[0],account)&&eq(l.args[1],cfg.pool)&&l.args[2]===amount);
-  const minted=done&&logs.filter(l=>eq(l.address,nftAddress)).map(l=>decode(nftTransfer,l)).some(l=>l?.name==="Transfer"&&eq(l.args[0],zero)&&eq(l.args[1],cfg.pool)&&l.args[2]===done.args[1]);
-  if(r?.status!==1||!eq(r.to,nftAddress)||!minted||!paid)throw Error("receipt");
-  unresolvedDonation=null;approvalOutstanding=false;$("wishText").value="";$("wishValue").value="";$("wishPublicConsent").checked=false;
-  status(t("捐赠已到账，心愿 NFT #"+done.args[1]+" 已直接铸造给祈福池。","Donation received. Wish NFT #"+done.args[1]+" was minted directly to the pool."));void refresh();
- }catch(err){
-  const cancel=err?.code===4001||err?.code==="ACTION_REJECTED"||err?.info?.error?.code===4001;
-  if(submitted&&err?.receipt?.status===0){unresolvedDonation=null;status(t("链上交易失败，未捐赠也未铸造；可点链接核对。","The transaction reverted. No donation or NFT was made. Check the transaction link."));}
-  else if(submitted){status(t("未能确认捐赠与铸造结果，请从交易链接或钱包核对，不要重复转账。","Could not verify the donation and mint. Check the transaction link or wallet before sending again."));}
-  else if(cancel){status(approvalOutstanding?t("捐赠已取消，本次授权可能仍有效；可在钱包检查或撤销。","Donation cancelled. The approval may still be active; check or revoke it in your wallet."):t("已取消，未发送捐赠。","Cancelled. No donation was sent."));}
-  else if(awaitingApproval||approvalOutstanding){status(t("未能完成捐赠，可能已发送授权。请先在钱包检查，不要重复操作。","Donation did not complete. Approval may have been submitted. Check your wallet before retrying."));}
-  else if(err?.code==="INSUFFICIENT_FUNDS"||err?.info?.error?.code===-32000&&/insufficient funds/i.test(err?.info?.error?.message??"")){status(t("钱包的 BNB 可能不足，请核对手续费。","Check that the wallet has enough BNB for fees."));}
-  else{status(t("钱包未能完成请求。请先检查钱包交易记录、BSC 网络和余额，不要连续提交。","Wallet request did not complete. Check your wallet history, BSC network, and balances before retrying."));}
- }finally{busy=false;render();}
+  if(picked&&["approve","mint"].includes(picked.kind)){
+   prepared=null;
+   if(picked.w!==w||picked.wish!==snap.wish||picked.amount!==snap.amount||Date.now()>picked.until){status(t("信息已变化或检查已过期，请重新检查余额。","Details changed or the check expired. Please check balances again."));return;}
+   phase=picked.kind;
+   // This call is made directly on the user's click, before any await.
+   const request=w.request({method:"eth_sendTransaction",params:[picked.tx]});
+   render();status(picked.kind==="approve"?t("请在钱包确认本次授权；这一步不会捐赠。","Confirm the allowance in your wallet; this does not donate."):t("请在钱包确认 ANOME 捐赠和 NFT 铸造。","Confirm the donation and NFT mint in your wallet."));
+   const hash=await request;
+   if(!validHash(hash))throw Error("wallet returned no valid hash");
+   keep({hash,kind:picked.kind,account:picked.account,amount:snap.amount});
+   showLink(hash,picked.kind);status(t("钱包已提交，等待上链确认。不要重复提交。","Wallet submitted the request. Do not submit again while it confirms."));
+   try{await reader.waitForTransaction(hash,1,45000);}catch{}
+   await checkPending();return;
+  }
+  prepared=null;
+  status(t("正在检查接入账户、ANOME 余额和 BNB 手续费。","Checking account, ANOME balance and BNB fees."));
+  const [accounts,chain]=await Promise.all([w.request({method:"eth_accounts"}),w.request({method:"eth_chainId"})]);
+  const account=accounts?.[0];
+  if(!e.isAddress(account)){prepared={kind:"connect",w};status(t("尚未连接钱包。请点「连接钱包」。","Wallet not connected. Select Connect wallet."));return;}
+  if(BigInt(chain)!==56n){status(t("请在钱包切到 BSC 主网，再检查余额。","Switch to BSC mainnet in your wallet, then check balances."));return;}
+  const readToken=new e.Contract(cfg.anome,erc20abi,reader), nft=new e.Contract(nftAddress,nftABI,reader);
+  const [dest,asset,enabled,bal,allow,bnb,priceHex]=await Promise.all([nft.pool(),nft.anome(),selectedPool.assetEnabled(cfg.anome),readToken.balanceOf(account),readToken.allowance(account,nftAddress),reader.getBalance(account,"latest"),reader.send("eth_gasPrice",[])]);
+  if(!enabled||!eq(dest,cfg.pool)||!eq(asset,cfg.anome)){status(t("祈福池合约校验失败，未打开钱包。","Pool contract verification failed. Wallet not opened."));return;}
+  if(bal<snap.amount){status(t("这个 BSC 钱包的 ANOME 余额不足。","This BSC wallet does not have enough ANOME."));return;}
+  const price=BigInt(priceHex);if(price<=0n)throw Error("gas price");
+  const kind=allow<snap.amount?"approve":"mint";
+  const tx={from:account,to:kind==="approve"?cfg.anome:nftAddress,data:kind==="approve"?aInterface.encodeFunctionData("approve",[nftAddress,snap.amount]):nInterface.encodeFunctionData("donateAndMint",[snap.amount,snap.wish]),value:"0x0"};
+  // Do not send the actual wish to a public RPC before the user opens the wallet.
+  const estimateTx=kind==="approve"?tx:{...tx,data:nInterface.encodeFunctionData("donateAndMint",[snap.amount,"x".repeat(new TextEncoder().encode(snap.wish).length)])};
+  const gas=await reader.estimateGas(estimateTx);
+  if(bnb<gas*price*12n/10n){status(t("这个 BSC 钱包的 BNB 不足以覆盖本步预计手续费。","This BSC wallet does not have enough BNB for this step."));return;}
+  if(kind==="approve"&&bnb<(gas+600000n)*price*12n/10n){status(t("BNB 可能只够授权，不足以覆盖后续捐赠和铸造的保守估算。本次没有发起授权。","BNB may cover approval but not the conservative estimate for donation and mint. No approval has been requested."));return;}
+  prepared={kind,w,account,amount:snap.amount,wish:snap.wish,tx,until:Date.now()+120000};
+  status(kind==="approve"?t("检查通过，请点「打开钱包授权」。","Checks passed. Select Open wallet to approve."):t("检查通过，请点「打开钱包确认捐赠」。","Checks passed. Select Open wallet to donate."));
+ }catch(err){status(describeError(err,phase));}finally{busy=false;render();}
 });
 if(okAddress)void refresh();
 })();
